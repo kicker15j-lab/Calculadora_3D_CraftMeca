@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora 3D - Edición CraftMeca v8.0</title>
+    <style>
+        :root {
+            --bg-color: #0c0c0c;
+            --deadpool-red: #cc0000;
+            --deadpool-red-hover: #a30000;
+            --card-bg: #141414;
+            --input-bg: #1e1e1e;
+            --text-color: #ffffff;
+            --accent-yellow: #eab308;
+            --border-color: #2a2a2a;
+            --admin-blue: #0284c7;
+        }
+
+        body {
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(45deg, #111 25%, transparent 25%), 
+                linear-gradient(-45deg, #111 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #111 75%), 
+                linear-gradient(-45deg, transparent 75%, #111 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Barra superior para cambiar de Modo */
+        .mode-selector {
+            width: 100%;
+            max-width: 600px;
+            background-color: #000;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid var(--border-color);
+            box-sizing: border-box;
+        }
+
+        .mode-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: #aaa;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: bold;
+        }
+
+        .toggle-btn {
+            background-color: var(--deadpool-red);
+            color: white;
+            padding: 8px 16px;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            box-shadow: none;
+            margin: 0;
+            width: auto;
+            text-transform: uppercase;
+        }
+
+        .toggle-btn.admin-mode {
+            background-color: var(--admin-blue);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            border: 4px solid var(--deadpool-red);
+            box-shadow: 0 0 25px rgba(204, 0, 0, 0.4);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-family: 'Impact', sans-serif;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--deadpool-red);
+            text-shadow: 
+                3px 3px 0px #000, 
+                0 0 20px rgba(204, 0, 0, 0.8);
+            font-size: 3.2rem;
+            margin-top: 5px;
+            margin-bottom: 2px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--accent-yellow);
+            font-size: 0.85rem;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        .section {
+            border: 2px solid var(--border-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background-color: rgba(0, 0, 0, 0.3);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            color: var(--deadpool-red);
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 0;
+            border-bottom: 2px solid var(--deadpool-red);
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .time-inputs {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .time-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            color: #ccc;
+        }
+
+        input, select {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--deadpool-red);
+            box-shadow: 0 0 8px rgba(204, 0, 0, 0.5);
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--deadpool-red);
+            color: white;
+            border: 2px solid #000;
+            padding: 14px;
+            font-family: 'Impact', sans-serif;
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+            box-shadow: 0 4px 0px #800000;
+            box-sizing: border-box;
+        }
+
+        button:hover {
+            background-color: var(--deadpool-red-hover);
+            transform: translateY(2px);
+            box-shadow: 0 2px 0px #800000;
+        }
+
+        .results {
+            background-color: #0a0a0a;
+            border: 3px solid var(--deadpool-red);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+            position: relative;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .results::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background-color: var(--accent-yellow);
+        }
+
+        .results h2 {
+            color: var(--deadpool-red);
+            font-family: 'Impact', sans-serif;
+            text-transform: uppercase;
+            margin-top: 0;
+            text-align: center;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #222;
+        }
+
+        .result-row span:first-child {
+            color: #aaa;
+        }
+
+        .result-row span:last-child {
+            font-weight: bold;
+        }
+
+        .result-row.total-row {
+            border-bottom: none;
+            font-size: 1.4rem;
+            font-family: 'Impact', sans-serif;
+            color: var(--accent-yellow);
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Modales */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background-color: var(--card-bg);
+            border: 3px solid var(--deadpool-red);
+            padding: 25px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 350px;
+            box-shadow: 0 0 20px rgba(204, 0, 0, 0.6);
+            text-align: center;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .modal-box h3 {
+            margin-top: 0;
+            color: var(--deadpool-red);
+            text-transform: uppercase;
+            font-family: 'Impact', sans-serif;
+            letter-spacing: 1px;
+            font-size: 1.5rem;
+        }
+
+        .modal-box input {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .forgot-password-link {
+            display: block;
+            margin-top: 10px;
+            margin-bottom: 15px;
+            color: var(--accent-yellow);
+            font-size: 0.85rem;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .forgot-password-link:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-buttons button {
+            margin-top: 0;
+            font-size: 1rem;
+            padding: 10px;
+        }
+
+        .btn-cancel {
+            background-color: #333;
+            box-shadow: 0 4px 0px #111;
+        }
+        .btn-cancel:hover {
+            background-color: #444;
+            box-shadow: 0 2px 0px #111;
+        }
+
+        /* Control de visibilidad de Admin */
+        .admin-only {
+            display: none !important;
+        }
+        
+        body.admin-view .admin-only {
+            display: flex !important;
+        }
+    </style>
+</head>
+<body class="client-view">
+
+<div class="mode-selector">
+    <div class="mode-title">Viendo como: <span id="mode-label" style="color:var(--deadpool-red)">CLIENTE</span></div>
+    <button class="toggle-btn" id="btn-cambiar-modo" onclick="alternarModoVista()">Cambiar a Admin</button>
+</div>
+
+<div class="modal-overlay" id="password-modal">
+    <div class="modal-box">
+        <h3>Acceso Restringido</h3>
+        <p style="color: #aaa; font-size: 0.9rem; margin-bottom: 15px;">Ingresa la clave de Administrador:</p>
+        <input type="password" id="admin-password-input" placeholder="••••••••">
+        
+        <span class="forgot-password-link" onclick="enviarRecordatorioWhatsApp()">💬 ¿Olvidaste tu clave? Recuérdala por WhatsApp</span>
+
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="cerrarModalClave()">Cancelar</button>
+            <button onclick="verificarClave()">Ingresar</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <h1>CraftMeca 3D</h1>
+    <div class="subtitle">Arte Geek, Coleccionables & Manufactura Aditiva</div>
+
+    <div class="section admin-only">
+        <div class="form-group" style="background-color: rgba(2, 132, 195, 0.1); padding: 12px; border-radius: 6px; border: 1px dashed var(--admin-blue); margin-bottom: 20px;">
+            <label for="admin_telefono" style="color: #60a5fa;">📱 WhatsApp para Recuperación:</label>
+            <input type="text" id="admin_telefono" value="593999999999" placeholder="Ej: 593999999999">
+            <small style="color: #94a3b8; font-size: 0.75rem; margin-top: 4px; font-family: sans-serif;">Código de país + número (sin espacios ni el signo +).</small>
+        </div>
+
+        <div class="form-group">
+            <label for="moneda">Seleccionar Moneda:</label>
+            <select id="moneda">
+                <option value="$">Dólar estadounidense ($)</option>
+                <option value="€">Euro (€)</option>
+                <option value="S/.">Sol Peruano (S/.)</option>
+                <option value="$">Peso Colombiano ($)</option>
+                <option value="$">Peso Mexicano ($)</option>
+            </select>
+        </div>
+
+        <div class="section-title" style="margin-top: 10px;">Precios por Kg</div>
+        <div class="form-group"><label for="precio_pla">PLA:</label><input type="number" id="precio_pla" value="14" step="any"></div>
+        <div class="form-group"><label for="precio_abs">ABS:</label><input type="number" id="precio_abs" value="0" step="any"></div>
+        <div class="form-group"><label for="precio_petg">PETG:</label><input type="number" id="precio_petg" value="0" step="any"></div>
+        <div class="form-group"><label for="precio_tpu">TPU Flexible:</label><input type="number" id="precio_tpu" value="0" step="any"></div>
+        <div class="form-group"><label for="precio_resina">Resina:</label><input type="number" id="precio_resina" value="0" step="any"></div>
+        <div class="form-group"><label for="precio_nylon">Nylon:</label><input type="number" id="precio_nylon" value="0" step="any"></div>
+        <div class="form-group"><label for="precio_carbon">Carbon Fiber:</label><input type="number" id="precio_carbon" value="0" step="any"></div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Configuración de Impresión</div>
+        <div class="form-group">
+            <label for="tipo_material">Tipo de Material:</label>
+            <select id="tipo_material">
+                <option value="pla">PLA</option>
+                <option value="abs">ABS</option>
+                <option value="petg">PETG</option>
+                <option value="tpu">TPU Flexible</option>
+                <option value="resina">Resina</option>
+                <option value="nylon">Nylon</option>
+                <option value="carbon">Carbon Fiber</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="peso_filamento">Peso del Filamento (gramos):</label>
+            <input type="text" id="peso_filamento" value="148.19" class="calc-input">
+        </div>
+
+        <div class="form-group">
+            <label>Tiempo de Impresión:</label>
+            <div class="time-inputs">
+                <div class="time-box">
+                    <label style="font-size:0.8rem; color:#888;" for="tiempo_horas">Horas</label>
+                    <input type="text" id="tiempo_horas" value="9" class="calc-input">
+                </div>
+                <div class="time-box">
+                    <label style="font-size:0.8rem; color:#888;" for="tiempo_minutos">Minutos</label>
+                    <input type="text" id="tiempo_minutos" value="23" class="calc-input">
+                </div>
+                <div class="time-box">
+                    <label style="font-size:0.8rem; color:#888;" for="tiempo_segundos">Segundos</label>
+                    <input type="text" id="tiempo_segundos" value="0" class="calc-input">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group admin-only">
+            <label for="otros_gastos">Otros Gastos (Kit LED, pegamento, caja, etc):</label>
+            <input type="text" id="otros_gastos" value="0" class="calc-input" placeholder="Ej: 3+1.5">
+        </div>
+
+        <div class="form-group admin-only"><label for="potencia_impresora">Potencia de la Impresora (watts):</label><input type="number" id="potencia_impresora" value="240" step="any"></div>
+        <div class="form-group admin-only"><label for="precio_electricidad">Precio de la Electricidad (por kWh):</label><input type="number" id="precio_electricidad" value="0.10" step="any"></div>
+        <div class="form-group admin-only"><label for="costo_impresora">Costo de la Impresora:</label><input type="number" id="costo_impresora" value="380" step="any"></div>
+        <div class="form-group admin-only"><label for="vida_util">Vida Útil Estimada (horas):</label><input type="number" id="vida_util" value="4000" step="any"></div>
+        <div class="form-group admin-only"><label for="tasa_fallos">Tasa de Fallos (%):</label><input type="number" id="tasa_fallos" value="30" step="any"></div>
+        <div class="form-group admin-only"><label for="margen_beneficio">Margen de Beneficio (%):</label><input type="number" id="margen_beneficio" value="150" step="any"></div>
+    </div>
+
+    <button onclick="calcularCosto()">Calcular Cotización</button>
+
+    <div class="results" id="resultados-box" style="display:none;">
+        <h2 id="titulo-resultados">Presupuesto de Impresión</h2>
+        
+        <div class="result-row"><span>Material seleccionado:</span><span id="res_cliente_material">-</span></div>
+        <div class="result-row"><span>Gramos de material utilizados:</span><span id="res_cliente_gramos">-</span></div>
+        <div class="result-row"><span>Tiempo total estimado:</span><span id="res_cliente_tiempo">-</span></div>
+        
+        <div class="result-row admin-only"><span>Costo del Material Plástico:</span><span id="res_material">0.00</span></div>
+        <div class="result-row admin-only"><span>Otros Gastos Adicionales:</span><span id="res_adicionales">0.00</span></div>
+        <div class="result-row admin-only"><span>Costo de Electricidad:</span><span id="res_electricidad">0.00</span></div>
+        <div class="result-row admin-only"><span>Costo de Depreciación:</span><span id="res_depreciacion">0.00</span></div>
+        <div class="result-row admin-only"><span>Costo por Fallos:</span><span id="res_fallos">0.00</span></div>
+        <div class="result-row admin-only"><span>Subtotal Neto (Gastos):</span><span id="res_subtotal">0.00</span></div>
+        <div class="result-row admin-only"><span>Tu Ganancia Limpia:</span><span id="res_beneficio">0.00</span></div>
+        
+        <div class="result-row total-row">
+            <span id="label-precio-final">Total a Pagar:</span>
+            <span id="res_total">0.00</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const CLAVE_SECRETA = "2038j";
+
+    // Todos los campos que se guardarán en localStorage
+    const inputsData = [
+        'moneda', 'precio_pla', 'precio_abs', 'precio_petg', 'precio_tpu', 'precio_resina', 
+        'precio_nylon', 'precio_carbon', 'tipo_material', 'peso_filamento', 
+        'tiempo_horas', 'tiempo_minutos', 'tiempo_segundos', 'otros_gastos', 'potencia_impresora', 
+        'precio_electricidad', 'costo_impresora', 'vida_util', 'tasa_fallos', 'margen_beneficio',
+        'admin_telefono' // Agregado a la lista de auto-guardado
+    ];
+
+    window.onload = function() {
+        inputsData.forEach(id => {
+            const savedValue = localStorage.getItem(id);
+            if (savedValue !== null) {
+                document.getElementById(id).value = savedValue;
+            }
+        });
+        if(localStorage.getItem('moneda') !== null) {
+            calcularCosto();
+        }
+
+        document.getElementById('admin-password-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                verificarClave();
+            }
+        });
+    };
+
+    inputsData.forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+            localStorage.setItem(id, document.getElementById(id).value);
+        });
+    });
+
+    function alternarModoVista() {
+        const body = document.body;
+
+        if (!body.classList.contains('admin-view')) {
+            document.getElementById('admin-password-input').value = "";
+            document.getElementById('password-modal').classList.add('active');
+            document.getElementById('admin-password-input').focus();
+        } else {
+            regresarAlModoCliente();
+        }
+    }
+
+    function cerrarModalClave() {
+        document.getElementById('password-modal').classList.remove('active');
+    }
+
+    function enviarRecordatorioWhatsApp() {
+        // Obtiene el número guardado en el input dinámico
+        let numeroTelefono = document.getElementById('admin_telefono').value.trim().replace(/[^0-9]/g, '');
+
+        if (!numeroTelefono || numeroTelefono === "593999999999" || numeroTelefono === "") {
+            alert("⚠️ Primero debes ingresar y configurar tu número de WhatsApp real dentro de la sección de Administrador para usar esta función.");
+            return;
+        }
+
+        // Redacta el recordatorio automático en tu propio chat
+        const mensaje = encodeURIComponent(`⚙️ [CraftMeca 3D] Recordatorio de Seguridad:\n\nHas solicitado la clave de administrador para tu calculadora de cotización 3D.\n🔑 Tu clave es: ${CLAVE_SECRETA}`);
+        
+        // Abre WhatsApp con el número configurado desde la página
+        const urlWhatsApp = `https://api.whatsapp.com/send?phone=${numeroTelefono}&text=${mensaje}`;
+        window.open(urlWhatsApp, '_blank');
+    }
+
+    function verificarClave() {
+        const claveIngresada = document.getElementById('admin-password-input').value;
+        const body = document.body;
+        const btn = document.getElementById('btn-cambiar-modo');
+        const label = document.getElementById('mode-label');
+        const tituloRes = document.getElementById('titulo-resultados');
+        const labelPrecio = document.getElementById('label-precio-final');
+
+        if (claveIngresada === CLAVE_SECRETA) {
+            cerrarModalClave();
+            body.classList.add('admin-view');
+            btn.classList.add('admin-mode');
+            btn.innerText = "Cambiar a Cliente";
+            label.innerText = "ADMINISTRADOR";
+            label.style.color = "var(--admin-blue)";
+            tituloRes.innerText = "Cálculo Detallado (Admin)";
+            labelPrecio.innerText = "Precio total recomendado:";
+            calcularCosto();
+        } else {
+            alert("Clave incorrecta. Acceso denegado.");
+            document.getElementById('admin-password-input').value = "";
+            document.getElementById('admin-password-input').focus();
+        }
+    }
+
+    function regresarAlModoCliente() {
+        const body = document.body;
+        const btn = document.getElementById('btn-cambiar-modo');
+        const label = document.getElementById('mode-label');
+        const tituloRes = document.getElementById('titulo-resultados');
+        const labelPrecio = document.getElementById('label-precio-final');
+
+        body.classList.remove('admin-view');
+        btn.classList.remove('admin-mode');
+        btn.innerText = "Cambiar a Admin";
+        label.innerText = "CLIENTE";
+        label.style.color = "var(--deadpool-red)";
+        tituloRes.innerText = "Presupuesto de Impresión";
+        labelPrecio.innerText = "Total a Pagar:";
+        calcularCosto();
+    }
+
+    function evaluarYReemplazarSuma(inputElement) {
+        let texto = inputElement.value;
+        if (!texto) return;
+        
+        let limpio = texto.replace(/\s+/g, '').replace(/,/g, '.');
+        if (!/^[0-9.+\-]+$/.test(limpio)) return;
+
+        try {
+            let resultado = limpio.split('+').reduce((acc, val) => acc + (parseFloat(val) || 0), 0);
+            resultado = Math.round(resultado * 100) / 100;
+            inputElement.value = resultado;
+            localStorage.setItem(inputElement.id, resultado);
+        } catch (e) {}
+    }
+
+    document.querySelectorAll('.calc-input').forEach(input => {
+        input.addEventListener('blur', function() {
+            evaluarYReemplazarSuma(this);
+            calcularCosto();
+        });
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                evaluarYReemplazarSuma(this);
+                calcularCosto();
+                this.blur();
+            }
+        });
+    });
+
+    function evaluarExpresionSuma(texto) {
+        if (!texto) return 0;
+        let limpio = texto.toString().replace(/\s+/g, '').replace(/,/g, '.');
+        if (!/^[0-9.+\-]+$/.test(limpio)) return 0;
+        try {
+            return limpio.split('+').reduce((acc, val) => acc + (parseFloat(val) || 0), 0);
+        } catch (e) {
+            return 0;
+        }
+    }
+
+    function calcularCosto() {
+        const moneda = document.getElementById('moneda').value;
+        const tipoMaterial = document.getElementById('tipo_material').value;
+        const precioKg = parseFloat(document.getElementById(`precio_${tipoMaterial}`).value) || 0;
+        
+        const pesoGramos = evaluarExpresionSuma(document.getElementById('peso_filamento').value);
+        const extraGastos = evaluarExpresionSuma(document.getElementById('otros_gastos').value);
+        
+        const potenciaWatts = parseFloat(document.getElementById('potencia_impresora').value) || 0;
+        const precioKwh = parseFloat(document.getElementById('precio_electricidad').value) || 0;
+        const costoImpresora = parseFloat(document.getElementById('costo_impresora').value) || 0;
+        const vidaUtil = parseFloat(document.getElementById('vida_util').value) || 1;
+        const tasaFallos = parseFloat(document.getElementById('tasa_fallos').value) || 0;
+        const margenBeneficio = parseFloat(document.getElementById('margen_beneficio').value) || 0;
+
+        const h = evaluarExpresionSuma(document.getElementById('tiempo_horas').value);
+        const m = evaluarExpresionSuma(document.getElementById('tiempo_minutos').value);
+        const s = evaluarExpresionSuma(document.getElementById('tiempo_segundos').value);
+        
+        const tiempoHoras = h + (m / 60) + (s / 3600);
+
+        const costoMaterial = (pesoGramos / 1000) * precioKg;
+        const costoElectricidad = (potenciaWatts / 1000) * tiempoHoras * precioKwh;
+        const costoDepreciacion = (costoImpresora / vidaUtil) * tiempoHoras;
+        
+        const costoBase = costoMaterial + costoElectricidad + costoDepreciacion + extraGastos;
+        const costoFallos = (costoMaterial + costoElectricidad + costoDepreciacion) * (tasaFallos / 1000); 
+
+        document.getElementById('res_cliente_material').innerText = tipoMaterial.toUpperCase();
+        document.getElementById('res_cliente_gramos').innerText = pesoGramos.toFixed(2) + " g";
+        document.getElementById('res_cliente_tiempo').innerText = Math.floor(tiempoHoras) + "h " + Math.round((tiempoHoras % 1) * 60) + "m";
+
+        document.getElementById('res_material').innerText = costoMaterial.toFixed(2) + moneda;
+        document.getElementById('res_adicionales').innerText = extraGastos.toFixed(2) + moneda;
+        document.getElementById('res_electricidad').innerText = costoElectricidad.toFixed(2) + moneda;
+        document.getElementById('res_depreciacion').innerText = costoDepreciacion.toFixed(2) + moneda;
+        document.getElementById('res_fallos').innerText = (costoFallos * 10).toFixed(2) + moneda; 
+        
+        const subtotalAjustado = costoBase + (costoFallos * 10);
+        const beneficioAjustado = subtotalAjustado * (margenBeneficio / 100);
+        
+        document.getElementById('res_subtotal').innerText = subtotalAjustado.toFixed(2) + moneda;
+        document.getElementById('res_beneficio').innerText = beneficioAjustado.toFixed(2) + moneda;
+        
+        document.getElementById('res_total').innerText = (subtotalAjustado + beneficioAjustado).toFixed(2) + moneda;
+
+        document.getElementById('resultados-box').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
